@@ -1,0 +1,1982 @@
+/* =========================================================================
+   VIRTUAL CRICKET STADIUM — PURE CSS3 STYLESHEET
+   Designed to match the bright, cartoon 2.5D behind-the-batsman reference.
+   Zero frameworks — uses CSS shapes, gradients, clip-path, and keyframes.
+   ========================================================================= */
+
+/* ---------- CSS Variables (Easy to customize colors!) ---------- */
+:root {
+  --sky-top: #b3e5ff;
+  --sky-mid: #dff5ff;
+  --sky-horizon: #f4fbff;
+
+  --grass-light: #6ec62b;
+  --grass-dark: #57ad1f;
+  --grass-apron: #4fa11c;
+
+  --pitch-main: #c7b08d;
+  --pitch-light: #d6c2a2;
+  --pitch-shadow: #b59d79;
+
+  --wall-dark: #2c3e55;
+  --wall-deep: #223144;
+  --wall-rail: #3a4f69;
+
+  --team-blue: #4bb8ff;
+  --team-blue-dark: #248fd6;
+  --team-blue-cap: #3fb2ff;
+  --skin-tone: #c88d5c;
+  --skin-shadow: #a97246;
+  --hair-dark: #352315;
+  --bat-wood: #d9b683;
+  --bat-wood-shade: #b8915c;
+  --stump-wood: #8e6c46;
+  --stump-shade: #6b4e2e;
+  --stump-top: #b59469;
+
+  --ball-red: #ef2323;
+  --gold: #ffd43b;
+  --emerald: #2ecc71;
+  --danger: #ff4d4d;
+  --ink: #1a2634;
+}
+
+/* ---------- Reset & Full-Viewport Framing ---------- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #14202e;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+#game-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #1d3044 0%, #0e1824 100%);
+}
+
+/* Main stage fills the screen nicely on desktop & mobile */
+#game-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sky-mid);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Gentle screen shake class for big hits / bowled wickets */
+#game-stage.shake {
+  animation: stageShake 0.35s ease;
+}
+
+@keyframes stageShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-6px, 4px); }
+  40% { transform: translate(6px, -4px); }
+  60% { transform: translate(-4px, -3px); }
+  80% { transform: translate(4px, 3px); }
+}
+
+/* =========================================================================
+   LAYER 1: SKY & CLOUDS
+   ========================================================================= */
+.sky-layer {
+  position: absolute;
+  inset: 0 0 60% 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, var(--sky-horizon) 100%);
+  overflow: hidden;
+  z-index: 1;
+}
+
+/* Flat cartoon clouds matching the reference image */
+.cloud {
+  position: absolute;
+  background: #ffffff;
+  border-radius: 999px;
+  opacity: 0.96;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  background: #ffffff;
+  border-radius: 50%;
+}
+
+.cloud-left {
+  top: 24%;
+  left: 22%;
+  width: 9.5%;
+  height: 9.5%;
+  animation: driftCloudLeft 34s linear infinite alternate;
+}
+.cloud-left::before {
+  width: 48%;
+  height: 170%;
+  left: 16%;
+  bottom: 24%;
+}
+.cloud-left::after {
+  width: 38%;
+  height: 135%;
+  right: 16%;
+  bottom: 24%;
+}
+
+.cloud-right {
+  top: 22%;
+  right: 15%;
+  width: 12.5%;
+  height: 12%;
+  animation: driftCloudRight 40s linear infinite alternate;
+}
+.cloud-right::before {
+  width: 46%;
+  height: 175%;
+  left: 20%;
+  bottom: 22%;
+}
+.cloud-right::after {
+  width: 36%;
+  height: 130%;
+  right: 18%;
+  bottom: 22%;
+}
+
+.cloud-mid {
+  top: 12%;
+  left: 69%;
+  width: 7.5%;
+  height: 7%;
+  opacity: 0.72;
+  animation: driftCloudLeft 48s linear infinite alternate-reverse;
+}
+.cloud-mid::before {
+  width: 50%;
+  height: 170%;
+  left: 18%;
+  bottom: 22%;
+}
+
+@keyframes driftCloudLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(35px); }
+}
+@keyframes driftCloudRight {
+  from { transform: translateX(0); }
+  to { transform: translateX(-35px); }
+}
+
+.sky-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.sky-flash.flash-six {
+  background: radial-gradient(circle at 50% 45%, rgba(255, 224, 71, 0.85), rgba(255, 130, 0, 0.25), transparent 72%);
+  opacity: 1;
+}
+.sky-flash.flash-four {
+  background: radial-gradient(circle at 50% 60%, rgba(84, 210, 255, 0.7), rgba(46, 204, 113, 0.25), transparent 70%);
+  opacity: 1;
+}
+.sky-flash.flash-out {
+  background: radial-gradient(circle at 50% 55%, rgba(255, 65, 65, 0.55), transparent 75%);
+  opacity: 1;
+}
+
+/* =========================================================================
+   LAYER 2: STADIUM ROOF ARCHES (Slanted white A-frame shapes)
+   ========================================================================= */
+.stadium-arches {
+  position: absolute;
+  top: 11%;
+  left: -2%;
+  width: 104%;
+  height: 16%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.4%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.arch {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  background: #f5fbff;
+  clip-path: polygon(36% 0%, 64% 0%, 100% 100%, 74% 100%, 50% 24%, 26% 100%, 0% 100%);
+  opacity: 0.92;
+  filter: drop-shadow(0 -2px 2px rgba(130, 185, 215, 0.35));
+}
+
+/* Slightly taller arches at the outer edges for stadium bowl curvature */
+.arch:nth-child(1), .arch:nth-child(10) { height: 108%; }
+.arch:nth-child(2), .arch:nth-child(9)  { height: 96%; }
+.arch:nth-child(3), .arch:nth-child(8)  { height: 86%; }
+.arch:nth-child(4), .arch:nth-child(7)  { height: 78%; }
+.arch:nth-child(5), .arch:nth-child(6)  { height: 72%; }
+
+/* =========================================================================
+   LAYER 3: STADIUM STAND, CROWD DOTS & USER STICKER AUDIENCE
+   Taller bowl so all 5 audience stickers sit BIG, crisp, and symmetrically
+   organized across the full stadium width with zero overlap!
+   ========================================================================= */
+.stadium-stand {
+  position: absolute;
+  top: 19.5%;
+  left: 0;
+  width: 100%;
+  height: 20.2%;
+  z-index: 5;
+  overflow: visible;
+}
+
+/* Curved dark slate-blue back bowl wall */
+.stand-back-wall {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3%;
+  width: 106%;
+  background: linear-gradient(180deg, #32465f 0%, var(--wall-dark) 55%, var(--wall-deep) 100%);
+  border-top: 4px solid #425a78;
+  /* Slight curved bowl look dipping down subtly toward the center */
+  clip-path: polygon(
+    0% 6%, 12% 11%, 28% 15%, 50% 17%,
+    72% 15%, 88% 11%, 100% 6%,
+    100% 100%, 0% 100%
+  );
+}
+
+/* Distant cartoon spectator dots so the whole stadium feels packed */
+.crowd-dots {
+  position: absolute;
+  inset: 14% 2% 24% 2%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.crowd-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50% 50% 35% 35%;
+  opacity: 0.72;
+  animation: dotBob 1.8s ease-in-out infinite;
+}
+
+@keyframes dotBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+/* User's 5 uploaded sticker images arranged in 5 equal, organized slots
+   spanning the entire stadium stand (zero overlap, maximum visibility!) */
+.audience-stickers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-evenly;
+  padding: 0 0.8% 0;
+}
+
+.audience-sticker {
+  position: relative;
+  bottom: 21%;
+  width: 19.2%;
+  height: 68%;
+  object-fit: contain;
+  object-position: bottom center;
+  transform-origin: bottom center;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.38));
+  animation: crowdIdle 2.2s ease-in-out infinite;
+  will-change: transform;
+  flex: 0 0 19.2%;
+}
+
+/* Subtle natural stadium-curve tilt and staggered cheering rhythm */
+.sticker-left-1  { animation-delay: 0s;    --tilt: -1.5deg; margin-bottom: 0.4%; }
+.sticker-left-2  { animation-delay: 0.35s; --tilt: -0.6deg; margin-bottom: 0.1%; }
+.sticker-left-3  { animation-delay: 0.65s; --tilt: 0deg;    height: 60%; margin-bottom: 0%; }
+.sticker-right-1 { animation-delay: 0.2s;  --tilt: 0.6deg;  margin-bottom: 0.1%; }
+.sticker-right-2 { animation-delay: 0.55s; --tilt: 1.5deg;  margin-bottom: 0.4%; }
+
+@keyframes crowdIdle {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)) scale(1); }
+  50% { transform: translateY(-4px) rotate(var(--tilt, 0deg)) scale(1.015); }
+}
+
+/* Excited cheering animations triggered on 4, 6, and Wickets! */
+.stadium-stand.cheer-big .audience-sticker {
+  animation: crowdJumpBig 0.42s ease-in-out infinite;
+}
+.stadium-stand.cheer-four .audience-sticker {
+  animation: crowdJumpFour 0.48s ease-in-out infinite;
+}
+.stadium-stand.cheer-out .audience-sticker {
+  animation: crowdShock 0.38s ease-in-out infinite;
+}
+.stadium-stand.cheer-big .crowd-dot,
+.stadium-stand.cheer-four .crowd-dot {
+  animation: dotCheer 0.28s ease-in-out infinite;
+}
+
+@keyframes crowdJumpBig {
+  0%, 100% { transform: translateY(0) rotate(calc(var(--tilt, 0deg) - 4deg)) scale(1.05); }
+  50% { transform: translateY(-18px) rotate(calc(var(--tilt, 0deg) + 5deg)) scale(1.14); }
+}
+@keyframes crowdJumpFour {
+  0%, 100% { transform: translateY(0) rotate(calc(var(--tilt, 0deg) - 3deg)) scale(1.02); }
+  50% { transform: translateY(-12px) rotate(calc(var(--tilt, 0deg) + 3deg)) scale(1.08); }
+}
+@keyframes crowdShock {
+  0%, 100% { transform: translateX(-3px) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateX(3px) rotate(var(--tilt, 0deg)); }
+}
+@keyframes dotCheer {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* Front slate parapet rail hiding sticker bottoms neatly inside the bowl */
+.stand-front-wall {
+  position: absolute;
+  left: -3%;
+  width: 106%;
+  bottom: 0;
+  height: 22%;
+  background: linear-gradient(180deg, #32465e 0%, #243347 100%);
+  border-top: 3px solid #6d85a3;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* Slight curve matching grass edge */
+  border-radius: 0 0 50% 50% / 0 0 18% 18%;
+}
+
+.sponsor-strip {
+  display: flex;
+  align-items: center;
+  gap: 2.2vw;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(9px, 1vw, 13px);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+/* =========================================================================
+   LAYER 4: GIANT CENTERED STADIUM SCOREBOARD (Like "3(2)" in Reference)
+   Slightly lifted to give the center VIP audience sticker clear headroom!
+   ========================================================================= */
+.stadium-scoreboard-wrap {
+  position: absolute;
+  top: 1.2%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26.5%;
+  min-width: 195px;
+  max-width: 390px;
+  height: 22.5%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.stadium-scoreboard {
+  width: 100%;
+  height: 90%;
+  background: #f5f9fc;
+  border-radius: 18px;
+  padding: 1.5% 2%;
+  border: 3px solid #d5e1eb;
+  box-shadow: 0 10px 26px rgba(15, 28, 44, 0.35), inset 0 2px 0 #ffffff;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.stadium-scoreboard.pulse-six {
+  animation: boardPulseGold 0.45s ease-in-out 3;
+}
+.stadium-scoreboard.pulse-four {
+  animation: boardPulseBlue 0.45s ease-in-out 2;
+}
+.stadium-scoreboard.pulse-out {
+  animation: boardPulseRed 0.4s ease-in-out 2;
+}
+
+@keyframes boardPulseGold {
+  0%, 100% { transform: scale(1); box-shadow: 0 10px 26px rgba(15, 28, 44, 0.35); }
+  50% { transform: scale(1.06); box-shadow: 0 0 36px rgba(255, 212, 59, 0.95); }
+}
+@keyframes boardPulseBlue {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); box-shadow: 0 0 32px rgba(75, 184, 255, 0.95); }
+}
+@keyframes boardPulseRed {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); box-shadow: 0 0 28px rgba(255, 77, 77, 0.9); }
+}
+
+.scoreboard-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 11px;
+  /* LED horizontal stripe look matching reference scoreboard */
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.03) 0px,
+      rgba(255, 255, 255, 0.03) 4px,
+      rgba(0, 0, 0, 0.14) 4px,
+      rgba(0, 0, 0, 0.14) 8px
+    ),
+    radial-gradient(circle at 50% 40%, #34414f 0%, #212a34 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.scoreboard-main {
+  font-family: "Arial Narrow", "Impact", "Trebuchet MS", sans-serif;
+  font-size: clamp(34px, 6.2vw, 76px);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  line-height: 0.95;
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+
+.scoreboard-sub {
+  margin-top: 4px;
+  font-size: clamp(10px, 1.15vw, 15px);
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+  text-transform: uppercase;
+  opacity: 0.95;
+}
+
+/* White support legs matching the reference image */
+.scoreboard-legs {
+  width: 58%;
+  height: 14%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 4%;
+  margin-top: -2px;
+}
+
+.scoreboard-leg-pair {
+  display: flex;
+  gap: 8px;
+  height: 100%;
+}
+
+.scoreboard-leg-pair span {
+  display: block;
+  width: 8px;
+  height: 100%;
+  background: linear-gradient(180deg, #dde6ee 0%, #bac8d4 100%);
+  border-radius: 0 0 3px 3px;
+}
+.scoreboard-leg-pair span:first-child { transform: skewX(-12deg); }
+.scoreboard-leg-pair span:last-child  { transform: skewX(12deg); }
+
+/* =========================================================================
+   LAYER 5: BRIGHT GREEN OUTFIELD, MOWED STRIPES & BOUNDARY LINE
+   ========================================================================= */
+.ground-layer {
+  position: absolute;
+  top: 39%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  overflow: hidden;
+  /* Subtle upward outer curve matching the reference horizon */
+  background: var(--grass-apron);
+}
+
+/* Alternating horizontal mowed grass stripes getting wider near foreground */
+.outfield-grass {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #52a41e 0%,    #52a41e 4%,
+    #6ec62b 4%,    #6ec62b 10%,
+    #59b020 10%,   #59b020 18%,
+    #6fc72c 18%,   #6fc72c 28%,
+    #58ae1f 28%,   #58ae1f 40%,
+    #6fc72c 40%,   #6fc72c 55%,
+    #56ab1e 55%,   #56ab1e 72%,
+    #6bc429 72%,   #6bc429 100%
+  );
+}
+
+/* Crisp curved white boundary line near the back of the outfield */
+.boundary-line {
+  position: absolute;
+  top: 1.5%;
+  left: -8%;
+  width: 116%;
+  height: 11%;
+  border-top: 4px solid rgba(255, 255, 255, 0.94);
+  border-radius: 50% / 100% 100% 0 0;
+  pointer-events: none;
+  box-shadow: 0 -2px 0 rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.boundary-line.glow {
+  border-top-color: #fff380;
+  box-shadow: 0 0 18px 6px rgba(255, 230, 80, 0.85);
+}
+
+/* Cute flat cartoon grass tufts (populated by JS) */
+.grass-tufts {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.grass-tuft {
+  position: absolute;
+  width: 24px;
+  height: 10px;
+  transform: translate(-50%, -100%);
+}
+.grass-tuft span {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  border-bottom: 10px solid #489719;
+}
+.grass-tuft span:nth-child(1) { left: 2px;  transform: rotate(-22deg); }
+.grass-tuft span:nth-child(2) { left: 9px;  border-bottom-width: 12px; }
+.grass-tuft span:nth-child(3) { left: 16px; transform: rotate(22deg); }
+
+/* =========================================================================
+   LAYER 6: CENTRAL PERSPECTIVE CRICKET PITCH (Trapezoid)
+   Matches script.js getPitchBoundsAtY() EXACTLY:
+   top y=37%: left=45.5%, right=54.5%
+   bottom y=100%: left=27.5%, right=72.5%
+   ========================================================================= */
+.pitch-layer {
+  position: absolute;
+  top: 39%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.pitch-surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(45.5% 0%, 54.5% 0%, 72.5% 100%, 27.5% 100%);
+  background: linear-gradient(180deg, #b8a07e 0%, var(--pitch-main) 22%, var(--pitch-light) 68%, var(--pitch-main) 100%);
+}
+
+/* Soft lighter strip down the middle of the pitch */
+.pitch-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(130, 102, 66, 0.14) 0%,
+    transparent 24%,
+    rgba(255, 248, 232, 0.2) 50%,
+    transparent 76%,
+    rgba(130, 102, 66, 0.14) 100%
+  );
+}
+
+/* White crease markings */
+.crease {
+  position: absolute;
+  background: #ffffff;
+  opacity: 0.94;
+}
+
+/* Far bowler's end creases */
+.crease-far-popping {
+  top: 5.5%;
+  left: 44.5%;
+  width: 11%;
+  height: 3px;
+}
+.crease-far-return-left {
+  top: 0%;
+  left: 46.5%;
+  width: 2.5px;
+  height: 6%;
+  transform: skewX(-16deg);
+}
+.crease-far-return-right {
+  top: 0%;
+  right: 46.5%;
+  width: 2.5px;
+  height: 6%;
+  transform: skewX(16deg);
+}
+
+/* Foreground batsman's end creases (bold like the reference image!) */
+.crease-near-popping {
+  top: 81.5%;
+  left: 29%;
+  width: 42%;
+  height: 11px;
+  border-radius: 2px;
+}
+.crease-near-return-left {
+  top: 81.5%;
+  left: 36.2%;
+  width: 12px;
+  height: 19%;
+  transform: skewX(-16deg);
+}
+.crease-near-return-right {
+  top: 81.5%;
+  right: 36.2%;
+  width: 12px;
+  height: 19%;
+  transform: skewX(16deg);
+}
+
+/* Subtle pulsing marker on the pitch showing where the ball will bounce */
+.pitch-marker {
+  position: absolute;
+  width: 28px;
+  height: 11px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 70, 70, 0.35);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.pitch-marker.show {
+  opacity: 1;
+  animation: markerPulse 0.45s ease-in-out infinite alternate;
+}
+@keyframes markerPulse {
+  from { transform: translate(-50%, -50%) scale(0.8); }
+  to   { transform: translate(-50%, -50%) scale(1.25); }
+}
+
+/* =========================================================================
+   LAYER 7 & 12: WOODEN STUMPS & BAILS
+   ========================================================================= */
+.stumps {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.stump-shadow {
+  position: absolute;
+  bottom: -4px;
+  left: -12%;
+  width: 124%;
+  height: 16%;
+  background: rgba(60, 44, 24, 0.25);
+  border-radius: 50%;
+  z-index: 0;
+}
+
+.stump {
+  position: relative;
+  height: 100%;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, var(--stump-wood) 0%, var(--stump-wood) 68%, var(--stump-shade) 68%, var(--stump-shade) 100%);
+  border-top: 3px solid var(--stump-top);
+  z-index: 1;
+  transform-origin: bottom center;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.35s ease;
+}
+
+.bail {
+  position: absolute;
+  top: -5px;
+  width: 40%;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #b89566 0%, #805f3a 100%);
+  z-index: 2;
+  transition: transform 0.45s cubic-bezier(0.15, 0.9, 0.25, 1), opacity 0.45s ease;
+}
+.bail.b1 { left: 8%; }
+.bail.b2 { right: 8%; }
+
+/* Far stumps (small, behind bowler's crease) */
+.stumps-far {
+  bottom: 57.5%;
+  width: 2.3%;
+  min-width: 18px;
+  height: 5.2%;
+  z-index: 9;
+}
+.stumps-far .stump { width: 22%; }
+.stumps-far .bail { top: -3px; height: 3px; }
+
+/* Foreground stumps (big & chunky matching reference image — completely clear of controls!) */
+.stumps-near {
+  bottom: 4.2%;
+  width: 6.4%;
+  min-width: 52px;
+  max-width: 96px;
+  height: 13.8%;
+  z-index: 22;
+}
+.stumps-near .stump { width: 24%; }
+
+/* Shattered / Bowled / Run-Out animation */
+.stumps.broken .s1 { transform: translate(-24px, -16px) rotate(-52deg); opacity: 0.92; }
+.stumps.broken .s2 { transform: translate(6px, -38px) rotate(18deg); opacity: 0.9; }
+.stumps.broken .s3 { transform: translate(26px, -12px) rotate(48deg); opacity: 0.92; }
+.stumps.broken .b1 { transform: translate(-42px, -78px) rotate(-210deg); opacity: 0; }
+.stumps.broken .b2 { transform: translate(44px, -68px) rotate(240deg); opacity: 0; }
+
+/* =========================================================================
+   LAYERS 8, 9, 10: CARTOON PLAYERS (Fielders, Bowler, Non-Striker)
+   Clean flat shapes matching the attached reference art style!
+   ========================================================================= */
+.player-cartoon {
+  position: absolute;
+  width: 44px;
+  height: 56px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  z-index: 12;
+  will-change: left, top, transform;
+}
+
+.player-shadow {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(24, 58, 12, 0.28);
+}
+
+.p-torso {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 22px;
+  border-radius: 10px 10px 4px 4px;
+  z-index: 2;
+}
+
+/* Simple white cricket trousers/legs visible especially while non-striker runs */
+.p-legs {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 12px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 1;
+}
+.p-legs span {
+  width: 7px;
+  height: 100%;
+  background: #f1f5f9;
+  border-radius: 3px;
+  border-right: 2px solid #cbd5e1;
+}
+
+.jersey-white {
+  background: #f8fafc;
+  border: 1px solid #d7e0ea;
+  box-shadow: inset -4px 0 0 #e2e8f0;
+}
+
+.jersey-blue {
+  background: var(--team-blue);
+  border: 1px solid #2b9ae0;
+  box-shadow: inset -4px 0 0 var(--team-blue-dark);
+}
+
+.p-collar {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #d2dbe6;
+}
+.p-collar-blue {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #1f7fc2;
+}
+
+.p-arm-l,
+.p-arm-r {
+  position: absolute;
+  top: 3px;
+  width: 7px;
+  height: 15px;
+  border-radius: 5px;
+  background: inherit;
+}
+.p-arm-l { left: -4px; transform: rotate(18deg); }
+.p-arm-r { right: -4px; transform: rotate(-18deg); }
+
+.p-head {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 21px;
+  z-index: 3;
+}
+
+.p-face {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 15px;
+  border-radius: 50% 50% 48% 48%;
+  background: var(--skin-tone);
+  box-shadow: inset -2px -2px 0 var(--skin-shadow);
+}
+
+.p-cap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 10px;
+  border-radius: 10px 10px 3px 3px;
+}
+.p-cap::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: -2px;
+  right: -2px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.cap-white { background: #ffffff; border: 1px solid #d5dfe9; }
+.cap-white::after { background: #dce4ec; }
+
+.cap-blue { background: var(--team-blue-cap); border: 1px solid #1d8bd4; }
+.cap-blue::after { background: #1c85cb; }
+
+/* Small bat held by non-striker */
+.mini-bat {
+  position: absolute;
+  right: -7px;
+  bottom: 2px;
+  width: 5px;
+  height: 19px;
+  border-radius: 2px;
+  background: var(--bat-wood);
+  transform: rotate(22deg);
+}
+.mini-bat::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 1px;
+  width: 3px;
+  height: 7px;
+  background: #2f3542;
+}
+
+/* Fielders idle bounce */
+.fielder {
+  animation: fielderReady 1.8s ease-in-out infinite;
+  transition: none;
+}
+.fielder:nth-child(even) { animation-delay: 0.45s; }
+.fielder.running {
+  animation: runBob 0.22s ease-in-out infinite;
+}
+
+@keyframes fielderReady {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -2px; }
+}
+
+/* Bowler bowling animation */
+.bowler.bowling .bowler-arm {
+  transform-origin: top center;
+  animation: bowlArmSpin 0.48s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+}
+.bowler.bowling {
+  animation: bowlerHop 0.48s ease-out;
+}
+@keyframes bowlArmSpin {
+  0%   { transform: rotate(-20deg); }
+  45%  { transform: rotate(-195deg); }
+  100% { transform: rotate(20deg); }
+}
+@keyframes bowlerHop {
+  0%   { margin-top: 0; }
+  45%  { margin-top: -8px; }
+  100% { margin-top: 0; }
+}
+
+/* Non-striker running animation */
+.non-striker.running {
+  animation: runBob 0.2s ease-in-out infinite;
+}
+
+@keyframes runBob {
+  0%, 100% { margin-top: 0; }
+  50% { margin-top: -6px; }
+}
+
+/* =========================================================================
+   LAYER 11: FOREGROUND BATSMAN (Hero Cartoon Character matching Reference!)
+   ========================================================================= */
+.striker-batsman {
+  position: absolute;
+  left: 41.5%;
+  top: 86%;
+  width: clamp(92px, 11.5vw, 152px);
+  height: clamp(128px, 21vh, 210px);
+  transform: translate(-50%, -100%);
+  transform-origin: bottom center;
+  z-index: 18;
+  pointer-events: none;
+  will-change: left, top, transform;
+}
+
+.batsman-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 68%;
+  height: 12px;
+  background: rgba(58, 42, 20, 0.28);
+  border-radius: 50%;
+}
+
+.batsman-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: strikerIdle 2.1s ease-in-out infinite;
+}
+
+@keyframes strikerIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.striker-batsman.running .batsman-body {
+  animation: strikerRun 0.22s ease-in-out infinite;
+}
+@keyframes strikerRun {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-10px) rotate(5deg); }
+}
+
+/* Compact cartoon legs / pads beneath blue jersey */
+.batsman-legs {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 44%;
+  height: 12%;
+  display: flex;
+  justify-content: space-between;
+}
+.b-leg {
+  width: 40%;
+  height: 100%;
+  background: #f3f7fa;
+  border-radius: 4px;
+  border-right: 3px solid #d1dbe4;
+}
+
+/* Bright sky-blue torso jersey matching reference image */
+.batsman-torso {
+  position: absolute;
+  bottom: 11%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 58%;
+  height: 36%;
+  background: linear-gradient(90deg, var(--team-blue) 0%, var(--team-blue) 74%, var(--team-blue-dark) 74%, var(--team-blue-dark) 100%);
+  border-radius: 14px 14px 8px 8px;
+  z-index: 2;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+}
+
+/* Left shoulder/arm sleeve with skin tip like reference image */
+.batsman-sleeve {
+  position: absolute;
+  left: -8%;
+  top: 18%;
+  width: 44%;
+  height: 54%;
+  background: var(--team-blue);
+  border-radius: 14px;
+  transform: rotate(-16deg);
+  border-bottom: 10px solid var(--skin-tone);
+}
+
+/* Cartoon Head with brown hair & sky-blue cap facing right */
+.batsman-head {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translateX(-46%);
+  width: 58%;
+  height: 46%;
+  z-index: 3;
+}
+
+.batsman-face {
+  position: absolute;
+  bottom: 2%;
+  right: 8%;
+  width: 78%;
+  height: 76%;
+  background: var(--skin-tone);
+  border-radius: 26% 36% 42% 38%;
+  box-shadow: inset -6px -4px 0 rgba(130, 82, 42, 0.25);
+}
+
+.batsman-hair {
+  position: absolute;
+  bottom: 16%;
+  left: 8%;
+  width: 60%;
+  height: 56%;
+  background: var(--hair-dark);
+  border-radius: 30% 10% 34% 26%;
+}
+
+.batsman-cap {
+  position: absolute;
+  top: 2%;
+  left: 4%;
+  width: 96%;
+  height: 44%;
+}
+
+.cap-dome {
+  position: absolute;
+  bottom: 18%;
+  left: 0;
+  width: 82%;
+  height: 82%;
+  background: linear-gradient(180deg, #5cc2ff 0%, var(--team-blue-cap) 75%, var(--team-blue-dark) 100%);
+  border-radius: 60% 60% 18% 18%;
+}
+
+.cap-brim {
+  position: absolute;
+  bottom: 4%;
+  right: 0;
+  width: 44%;
+  height: 30%;
+  background: var(--team-blue-dark);
+  border-radius: 4px 16px 8px 4px;
+  transform: rotate(8deg);
+}
+
+/* Cute black cap adjuster cutout at back of cap like reference */
+.cap-back-strap {
+  position: absolute;
+  bottom: 20%;
+  left: 14%;
+  width: 22%;
+  height: 24%;
+  background: #1b2836;
+  border-radius: 10px 10px 2px 2px;
+}
+
+/* Wooden cricket bat held across shoulder — animates vigorously on SWING! */
+.bat-pivot {
+  position: absolute;
+  left: 56%;
+  top: 52%;
+  width: 0;
+  height: 0;
+  z-index: 4;
+  transform-origin: 0 0;
+  transform: rotate(-10deg);
+}
+
+.cricket-bat {
+  position: relative;
+  width: 118px;
+  height: 26px;
+  transform: translate(-54%, -50%);
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+}
+
+.bat-handle {
+  width: 30%;
+  height: 42%;
+  background: linear-gradient(180deg, #3c4856 0%, #1c242d 100%);
+  border-radius: 3px 6px 6px 3px;
+}
+
+.bat-blade {
+  width: 72%;
+  height: 100%;
+  background: linear-gradient(180deg, #e7c998 0%, var(--bat-wood) 60%, var(--bat-wood-shade) 100%);
+  border-radius: 5px 3px 3px 5px;
+  box-shadow: inset 0 -4px 0 rgba(120, 82, 34, 0.28);
+  border: 2px solid rgba(112, 78, 36, 0.22);
+}
+
+/* Glowing motion arc during bat swing */
+.bat-swing-trail {
+  position: absolute;
+  top: -70px;
+  left: -40px;
+  width: 130px;
+  height: 120px;
+  border-radius: 50%;
+  border: 12px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.85);
+  border-right-color: rgba(255, 224, 90, 0.7);
+  opacity: 0;
+  transform: rotate(-30deg);
+  pointer-events: none;
+}
+
+.striker-batsman.swinging .bat-pivot {
+  animation: batSwing 0.56s cubic-bezier(0.16, 0.9, 0.28, 1);
+}
+.striker-batsman.swinging .bat-swing-trail {
+  animation: trailFlash 0.48s ease-out;
+}
+.striker-batsman.swinging-big .bat-pivot {
+  animation: batSwingBig 0.62s cubic-bezier(0.14, 0.95, 0.25, 1);
+}
+.striker-batsman.swinging-big .bat-swing-trail {
+  animation: trailFlashBig 0.52s ease-out;
+}
+
+@keyframes batSwing {
+  0%   { transform: rotate(-12deg); }
+  20%  { transform: rotate(-48deg); }
+  58%  { transform: rotate(98deg); }
+  100% { transform: rotate(-10deg); }
+}
+
+@keyframes batSwingBig {
+  0%   { transform: rotate(-12deg); }
+  18%  { transform: rotate(-64deg); }
+  55%  { transform: rotate(132deg) translateY(-10px); }
+  100% { transform: rotate(-10deg); }
+}
+
+@keyframes trailFlash {
+  0%   { opacity: 0; transform: rotate(-40deg) scale(0.7); }
+  35%  { opacity: 0.9; transform: rotate(35deg) scale(1.05); }
+  100% { opacity: 0; transform: rotate(90deg) scale(1.15); }
+}
+
+@keyframes trailFlashBig {
+  0%   { opacity: 0; transform: rotate(-50deg) scale(0.8); }
+  35%  { opacity: 1; transform: rotate(45deg) scale(1.22); }
+  100% { opacity: 0; transform: rotate(110deg) scale(1.3); }
+}
+
+/* =========================================================================
+   LAYER 13: CRICKET BALL & GROUND SHADOW
+   ========================================================================= */
+.ball-shadow {
+  position: absolute;
+  width: 24px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(20, 32, 12, 0.34);
+  transform: translate(-50%, -50%) scale(0.5);
+  z-index: 15;
+  pointer-events: none;
+  opacity: 0;
+  will-change: left, top, transform;
+}
+
+.cricket-ball {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #ff7a7a 0%, var(--ball-red) 48%, #a60d0d 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%) scale(0.5);
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+  will-change: left, top, transform;
+}
+
+/* White cricket seam stitch */
+.ball-seam {
+  position: absolute;
+  top: 46%;
+  left: -15%;
+  width: 130%;
+  height: 2px;
+  border-top: 2px dashed rgba(255, 240, 230, 0.85);
+  transform: rotate(-18deg);
+}
+
+/* =========================================================================
+   LAYER 14: CELEBRATION BANNER & CONFETTI
+   ========================================================================= */
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 16px;
+  border-radius: 2px;
+  opacity: 0.95;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(108vh) translateX(var(--drift, 80px)) rotate(720deg); opacity: 0; }
+}
+
+.callout-banner {
+  position: absolute;
+  top: 38%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  z-index: 32;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.callout-banner.show {
+  animation: calloutPop 1.35s cubic-bezier(0.16, 1.35, 0.35, 1) forwards;
+}
+
+@keyframes calloutPop {
+  0%   { opacity: 0; transform: translate(-50%, -40%) scale(0.35); }
+  18%  { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  32%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  80%  { opacity: 1; transform: translate(-50%, -52%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -66%) scale(0.92); }
+}
+
+.callout-title {
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-size: clamp(44px, 7.5vw, 92px);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 5px 0 rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.callout-desc {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 5px 18px;
+  border-radius: 999px;
+  background: rgba(20, 32, 48, 0.85);
+  color: #ffffff;
+  font-size: clamp(13px, 1.5vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.callout-banner.type-six .callout-title {
+  color: #ffe047;
+  text-shadow: 0 5px 0 #b85d00, 0 0 32px rgba(255, 224, 71, 0.9);
+}
+.callout-banner.type-four .callout-title {
+  color: #5ee7ff;
+  text-shadow: 0 5px 0 #0b699e, 0 0 28px rgba(94, 231, 255, 0.85);
+}
+.callout-banner.type-out .callout-title {
+  color: #ff5e5e;
+  text-shadow: 0 5px 0 #7f1414, 0 0 28px rgba(255, 77, 77, 0.85);
+}
+.callout-banner.type-run .callout-title {
+  color: #9bf570;
+  text-shadow: 0 4px 0 #2b6e12;
+}
+
+/* =========================================================================
+   LAYER 15: TIMING BAR & RUNNING BETWEEN WICKETS HUD
+   Placed cleanly on the open RIGHT outfield grass so foreground stumps &
+   batsman stay 100% unobstructed!
+   ========================================================================= */
+.timing-hud {
+  position: absolute;
+  bottom: 98px;
+  right: 2.2%;
+  width: min(295px, 34vw);
+  background: rgba(16, 26, 38, 0.84);
+  backdrop-filter: blur(6px);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
+  padding: 9px 13px 10px;
+  z-index: 28;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.timing-hud.visible {
+  opacity: 1;
+}
+
+.delivery-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #9be8ff;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+.timing-bar {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  border: 2px solid rgba(255, 255, 255, 0.55);
+}
+
+.timing-zone { height: 100%; }
+.zone-poor    { flex: 1.8; background: #e74c3c; }
+.zone-good    { flex: 1.1; background: #2ecc71; }
+.zone-perfect { flex: 0.9; background: #ffd43b; }
+
+.timing-pointer {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 0%;
+  width: 8px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 2px solid #101924;
+  transform: translateX(-50%);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+}
+
+.timing-label {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Running Between Wickets Progress Bar — placed cleanly on open RIGHT grass */
+.run-hud {
+  position: absolute;
+  bottom: 98px;
+  right: 2.2%;
+  width: min(295px, 34vw);
+  background: rgba(16, 28, 44, 0.9);
+  backdrop-filter: blur(6px);
+  border: 2px solid rgba(75, 184, 255, 0.75);
+  border-radius: 14px;
+  padding: 9px 13px;
+  z-index: 29;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.run-hud.visible {
+  opacity: 1;
+}
+
+.run-hud-text {
+  text-align: center;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.run-progress-track {
+  position: relative;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.run-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4bb8ff, #2ecc71);
+  border-radius: 999px;
+}
+
+.crease-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #ffffff;
+}
+.crease-mark.mark-left  { left: 10%; }
+.crease-mark.mark-right { right: 10%; }
+
+.throw-meter-wrap {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffcf70;
+}
+
+.throw-meter {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.throw-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #f1c40f, #ff4757);
+}
+
+/* =========================================================================
+   LAYER 16: TOP HUD (Compact floating pills)
+   ========================================================================= */
+.top-hud {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 35;
+  pointer-events: none;
+}
+
+.hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 34vw;
+}
+
+.hud-chip {
+  background: rgba(18, 30, 44, 0.8);
+  backdrop-filter: blur(6px);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  min-width: 72px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.hud-chip.chip-score {
+  border-color: rgba(255, 212, 59, 0.65);
+}
+
+.chip-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+.chip-value {
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.chip-last-balls {
+  min-width: 112px;
+}
+
+.over-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  min-height: 18px;
+}
+
+.ball-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 900;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.22);
+}
+.ball-pill.b-4 { background: #2980b9; }
+.ball-pill.b-6 { background: #f39c12; color: #1b222c; }
+.ball-pill.b-w { background: #e74c3c; }
+.ball-pill.b-0 { background: rgba(255, 255, 255, 0.28); }
+.ball-pill.b-r { background: #27ae60; }
+
+.hud-actions {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: rgba(18, 30, 44, 0.8);
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, background 0.15s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.icon-btn:hover { background: rgba(34, 54, 78, 0.95); transform: translateY(-2px); }
+.icon-btn:active { transform: scale(0.94); }
+
+/* =========================================================================
+   LAYER 17: ON-SCREEN CONTROLS (Mouse & Touchscreen)
+   Split cleanly to LEFT and RIGHT grass wings so the central pitch,
+   crease lines, and foreground stumps are 100% clear!
+   ========================================================================= */
+.controls-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 2.2%;
+  right: 2.2%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  z-index: 35;
+  pointer-events: none;
+}
+
+.ctrl-btn {
+  pointer-events: auto;
+  border: none;
+  border-radius: 16px;
+  padding: 10px 22px;
+  min-width: 112px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #ffffff;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28), 0 10px 20px rgba(0, 0, 0, 0.25);
+  transition: transform 0.1s ease, filter 0.15s ease, opacity 0.2s ease;
+}
+
+/* Push HIT to far right wing; keep RUN and STOP grouped on left wing */
+.btn-hit  { order: 3; margin-left: auto; background: linear-gradient(180deg, #32d56e 0%, #1ea84f 100%); min-width: 156px; }
+.btn-run  { order: 1; background: linear-gradient(180deg, #3cb9ff 0%, #1d87d8 100%); }
+.btn-stop { order: 2; background: linear-gradient(180deg, #ff9f43 0%, #e06d1a 100%); }
+
+.ctrl-btn .btn-main { font-size: 17px; letter-spacing: 0.05em; }
+.ctrl-btn .btn-key  { font-size: 10px; opacity: 0.92; letter-spacing: 0.12em; margin-top: 1px; }
+
+.ctrl-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28); }
+
+.ctrl-btn.pulse-cta {
+  animation: btnPulse 0.65s ease-in-out infinite alternate;
+}
+
+@keyframes btnPulse {
+  from { filter: brightness(1); transform: scale(1); }
+  to   { filter: brightness(1.18); transform: scale(1.06); }
+}
+
+.ctrl-btn:disabled {
+  opacity: 0.72;
+  cursor: default;
+  filter: saturate(0.4) brightness(0.88);
+}
+
+/* =========================================================================
+   OVERLAY SCREENS (Welcome, Pause, Game Over)
+   ========================================================================= */
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 24, 36, 0.58);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+  padding: 16px;
+}
+
+.overlay-screen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.overlay-card {
+  width: min(460px, 94vw);
+  background: linear-gradient(180deg, #ffffff 0%, #edf6ff 100%);
+  border: 4px solid #ffffff;
+  border-radius: 26px;
+  padding: 26px 26px 22px;
+  text-align: center;
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  animation: cardEnter 0.35s cubic-bezier(0.18, 1.25, 0.36, 1);
+}
+
+@keyframes cardEnter {
+  from { transform: scale(0.9) translateY(18px); opacity: 0; }
+  to   { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.badge-pill {
+  display: inline-block;
+  background: #248fd6;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.game-title {
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-size: clamp(32px, 5.5vw, 48px);
+  line-height: 1.02;
+  color: #162b44;
+  letter-spacing: 0.03em;
+}
+.game-title span {
+  color: #2699e6;
+}
+
+.overlay-title {
+  font-family: "Impact", "Arial Black", sans-serif;
+  font-size: 38px;
+  color: #162b44;
+  letter-spacing: 0.04em;
+}
+
+.welcome-subtitle,
+.overlay-desc {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #465d75;
+  line-height: 1.45;
+}
+
+.overs-selector {
+  margin-top: 16px;
+}
+.selector-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #55708a;
+  margin-bottom: 7px;
+}
+.overs-options {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.overs-btn {
+  border: 2px solid #cbd9e6;
+  background: #ffffff;
+  color: #2d445c;
+  font-weight: 800;
+  padding: 7px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.overs-btn:hover { border-color: #2699e6; }
+.overs-btn.selected {
+  background: #2699e6;
+  border-color: #2699e6;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(38, 153, 230, 0.35);
+}
+
+.controls-guide {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  background: #e1effb;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #284159;
+  text-align: left;
+}
+
+kbd {
+  display: inline-block;
+  background: #1c2f44;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  margin-right: 3px;
+}
+
+.overlay-buttons {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 14px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  color: #ffffff;
+  transition: transform 0.12s ease, filter 0.15s ease;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+}
+.action-btn:hover { filter: brightness(1.07); transform: translateY(-2px); }
+.action-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
+
+.btn-primary   { background: linear-gradient(180deg, #32d56e 0%, #1ba14c 100%); }
+.btn-secondary { background: linear-gradient(180deg, #3cb9ff 0%, #1d87d8 100%); }
+.btn-danger    { background: linear-gradient(180deg, #ff6b6b 0%, #d63031 100%); }
+
+.high-score-note {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #4f6780;
+}
+
+.mini-summary {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  font-size: 16px;
+  color: #263f57;
+}
+
+.new-record-banner {
+  display: none;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd43b, #ff9f43);
+  color: #231900;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.new-record-banner.show { display: inline-block; }
+
+.stats-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stat-box {
+  background: #e4f0fb;
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+}
+.stat-num {
+  font-size: 22px;
+  font-weight: 900;
+  color: #16304c;
+}
+.stat-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #556e87;
+  margin-top: 2px;
+}
+
+/* =========================================================================
+   RESPONSIVE TWEAKS (Tablets & Mobile Phones)
+   ========================================================================= */
+@media (max-width: 780px) {
+  .hud-stats { max-width: 68vw; gap: 5px; }
+  .hud-chip { padding: 4px 8px; min-width: 58px; }
+  .chip-value { font-size: 13px; }
+  .chip-last-balls { display: none; }
+
+  .stadium-scoreboard-wrap {
+    top: 9.5%;
+    width: 44%;
+    min-width: 155px;
+    height: 15.5%;
+  }
+
+  .audience-stickers {
+    padding: 0 0.4%;
+    justify-content: space-between;
+  }
+  .audience-sticker {
+    width: 19.6%;
+    flex: 0 0 19.6%;
+    height: 58%;
+    bottom: 22%;
+  }
+  .sticker-left-3 {
+    display: block;
+    height: 54%;
+  }
+
+  .controls-bar {
+    left: 3vw;
+    right: 3vw;
+    justify-content: space-between;
+    gap: 8px;
+    bottom: 10px;
+  }
+  .ctrl-btn {
+    min-width: 0;
+    padding: 9px 12px;
+  }
+  .btn-hit { min-width: 106px; }
+  .ctrl-btn .btn-main { font-size: 14px; }
+
+  .timing-hud,
+  .run-hud {
+    right: 3vw;
+    bottom: 76px;
+    width: min(290px, 94vw);
+  }
+
+  .cricket-bat {
+    width: 82px;
+    height: 19px;
+  }
+  .controls-guide {
+    grid-template-columns: 1fr;
+  }
+}
