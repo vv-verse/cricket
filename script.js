@@ -34,6 +34,7 @@
   // =========================================================================
   // 2. DOM ELEMENT REFERENCES
   // =========================================================================
+  const viewport = document.getElementById("game-viewport");
   const stage = document.getElementById("game-stage");
   const skyFlash = document.getElementById("sky-flash");
   const stadiumStand = document.querySelector(".stadium-stand");
@@ -80,6 +81,8 @@
   const overDotsEl = document.getElementById("over-dots");
 
   // Buttons
+  const btnRotate = document.getElementById("btn-rotate");
+  const btnWelcomeRotate = document.getElementById("btn-welcome-rotate");
   const btnSound = document.getElementById("btn-sound");
   const btnPause = document.getElementById("btn-pause");
   const btnRestartTop = document.getElementById("btn-restart-top");
@@ -456,6 +459,7 @@
     pitchMarker.classList.remove("show");
     timingHud.classList.remove("visible");
     runHud.classList.remove("visible");
+    viewport.classList.remove("hide-dock-hint");
     btnRun.classList.remove("pulse-cta");
     btnStop.classList.remove("pulse-cta");
     resetFielders();
@@ -622,6 +626,7 @@
     state.phase = "gameover";
     timingHud.classList.remove("visible");
     runHud.classList.remove("visible");
+    viewport.classList.remove("hide-dock-hint");
 
     const isNewBest = state.runs > state.highScore;
     if (isNewBest) {
@@ -667,6 +672,7 @@
   function finishBallAndQueueNext(delay = 1.45) {
     timingHud.classList.remove("visible");
     runHud.classList.remove("visible");
+    viewport.classList.remove("hide-dock-hint");
     pitchMarker.classList.remove("show");
     btnRun.classList.remove("pulse-cta");
     btnStop.classList.remove("pulse-cta");
@@ -702,6 +708,7 @@
     timingPointer.style.left = "0%";
     timingLabel.textContent = "Get ready… press SPACE or HIT on gold!";
     timingHud.classList.add("visible");
+    viewport.classList.add("hide-dock-hint");
 
     positionBall(52.2, FAR_STUMPS_Y - 1.5, 0.55, true);
     updateControlButtons();
@@ -891,6 +898,7 @@
     state.phase = "outfield";
     boardSub.textContent = "RUNNING!";
     runHud.classList.add("visible");
+    viewport.classList.add("hide-dock-hint");
     runHudText.textContent = "Press R for extra run • S to stay safe!";
     btnRun.classList.add("pulse-cta");
     btnStop.classList.add("pulse-cta");
@@ -1286,6 +1294,67 @@
   });
 
   // Top toolbar buttons
+  let isLandscapeActive = false;
+
+  function updateRotateButtons() {
+    if (btnRotate) {
+      btnRotate.classList.toggle("active", isLandscapeActive);
+      btnRotate.title = isLandscapeActive ? "Switch to Portrait View" : "Switch to Horizontal View";
+    }
+    if (btnWelcomeRotate) {
+      btnWelcomeRotate.textContent = isLandscapeActive ? "↺ PORTRAIT VIEW" : "↻ HORIZONTAL VIEW";
+    }
+  }
+
+  async function toggleLandscapeMode() {
+    // Exit horizontal mode if currently active
+    if (isLandscapeActive) {
+      isLandscapeActive = false;
+      viewport.classList.remove("force-landscape");
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch {}
+      }
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch {}
+      }
+      updateRotateButtons();
+      return;
+    }
+
+    // Try native fullscreen + landscape orientation lock first (Android Chrome)
+    let lockedNatively = false;
+    try {
+      if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock("landscape");
+        lockedNatively = true;
+      }
+    } catch {
+      lockedNatively = false;
+    }
+
+    // Fallback: smooth CSS 90deg horizontal rotation (works on iOS & all browsers!)
+    isLandscapeActive = true;
+    if (!lockedNatively && window.innerHeight > window.innerWidth) {
+      viewport.classList.add("force-landscape");
+    }
+    updateRotateButtons();
+  }
+
+  // If the user physically rotates their phone into real landscape, don't double-rotate
+  window.addEventListener("resize", () => {
+    if (viewport.classList.contains("force-landscape") && window.innerWidth > window.innerHeight) {
+      viewport.classList.remove("force-landscape");
+      isLandscapeActive = false;
+      updateRotateButtons();
+    }
+  });
+
+  if (btnRotate) btnRotate.addEventListener("click", toggleLandscapeMode);
+  if (btnWelcomeRotate) btnWelcomeRotate.addEventListener("click", toggleLandscapeMode);
+
   btnSound.addEventListener("click", () => {
     audio.muted = !audio.muted;
     btnSound.textContent = audio.muted ? "🔇" : "🔊";
