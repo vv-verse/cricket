@@ -51,7 +51,8 @@
 
 html, body {
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: #14202e;
   font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
@@ -63,10 +64,29 @@ html, body {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   background: radial-gradient(circle at center, #1d3044 0%, #0e1824 100%);
+  overflow: hidden;
+}
+
+/* Mobile-only utility class (hidden on PC desktop) */
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  .mobile-only {
+    display: flex;
+  }
+}
+
+/* Highlighted active state when Horizontal View fallback is on */
+#btn-rotate.active {
+  background: #248fd6;
+  border-color: #8be0ff;
 }
 
 /* Main stage fills the screen nicely on desktop & mobile */
@@ -1921,56 +1941,21 @@ kbd {
 }
 
 /* =========================================================================
-   RESPONSIVE TWEAKS (Tablets & Mobile Phones)
+   RESPONSIVE TWEAKS:
+   1) Mobile Portrait  -> Dedicated bottom control dock so buttons, timing
+                          bar, foreground stumps & batsman NEVER overlap!
+   2) Mobile Landscape -> Full horizontal stadium view (PC-like experience)
+   3) Forced Landscape -> CSS 90deg rotation fallback for iOS / locked phones
    ========================================================================= */
+
+/* ---------- Tablet & Narrow Desktop ---------- */
 @media (max-width: 780px) {
-  .hud-stats { max-width: 68vw; gap: 5px; }
-  .hud-chip { padding: 4px 8px; min-width: 58px; }
+  .hud-stats { max-width: 62vw; gap: 5px; }
+  .hud-chip { padding: 4px 8px; min-width: 54px; }
   .chip-value { font-size: 13px; }
   .chip-last-balls { display: none; }
-
-  .stadium-scoreboard-wrap {
-    top: 9.5%;
-    width: 44%;
-    min-width: 155px;
-    height: 15.5%;
-  }
-
-  .audience-stickers {
-    padding: 0 0.4%;
-    justify-content: space-between;
-  }
-  .audience-sticker {
-    width: 19.6%;
-    flex: 0 0 19.6%;
-    height: 58%;
-    bottom: 22%;
-  }
-  .sticker-left-3 {
-    display: block;
-    height: 54%;
-  }
-
-  .controls-bar {
-    left: 3vw;
-    right: 3vw;
-    justify-content: space-between;
-    gap: 8px;
-    bottom: 10px;
-  }
-  .ctrl-btn {
-    min-width: 0;
-    padding: 9px 12px;
-  }
-  .btn-hit { min-width: 106px; }
-  .ctrl-btn .btn-main { font-size: 14px; }
-
-  .timing-hud,
-  .run-hud {
-    right: 3vw;
-    bottom: 76px;
-    width: min(290px, 94vw);
-  }
+  .icon-btn { width: 34px; height: 34px; font-size: 15px; border-radius: 10px; }
+  .hud-actions { gap: 5px; }
 
   .cricket-bat {
     width: 82px;
@@ -1980,3 +1965,340 @@ kbd {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Mobile Portrait (Dedicated Bottom Control Dock!) ---------- */
+@media (max-width: 780px) and (orientation: portrait) {
+  #game-viewport {
+    flex-direction: column;
+    justify-content: flex-start;
+    background: #132130;
+  }
+
+  /* Leave a clean 132px (+ safe area) dock below the stadium play area */
+  #game-stage {
+    width: 100%;
+    height: calc(100vh - 132px - env(safe-area-inset-bottom, 0px));
+    height: calc(100dvh - 132px - env(safe-area-inset-bottom, 0px));
+    border-bottom: 3px solid #2b445e;
+    box-shadow: none;
+  }
+
+  /* Subtle label visible in the dark dock when waiting between balls */
+  #game-viewport::after {
+    content: "Tap ↻ above for Horizontal View";
+    position: fixed;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.42);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 1;
+  }
+  #game-viewport.hide-dock-hint::after {
+    opacity: 0;
+  }
+
+  /* Keep welcome/pause/gameover overlays centered over the FULL phone screen */
+  .overlay-screen {
+    position: fixed;
+    inset: 0;
+  }
+  .overlay-card {
+    padding: 20px 18px 18px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  .game-title { font-size: 30px; }
+
+  .top-hud {
+    top: max(8px, env(safe-area-inset-top, 0px));
+    left: 8px;
+    right: 8px;
+  }
+
+  /* Balanced scoreboard & taller stadium bowl for bigger 2-row stickers! */
+  .stadium-scoreboard-wrap {
+    top: 9.2%;
+    width: 44%;
+    min-width: 152px;
+    height: 16.5%;
+  }
+  .scoreboard-main { font-size: clamp(28px, 8.2vw, 42px); }
+  .scoreboard-sub  { font-size: 10px; margin-top: 2px; }
+
+  .stadium-arches {
+    top: 15%;
+    height: 13%;
+  }
+
+  .stadium-stand {
+    top: 22.5%;
+    height: 17.2%;
+  }
+
+  .audience-stickers {
+    padding: 0 0.4%;
+    justify-content: space-between;
+  }
+  .audience-sticker {
+    width: 19.6%;
+    flex: 0 0 19.6%;
+    height: 68%;
+    bottom: 21%;
+  }
+  .sticker-left-3 {
+    display: block;
+    height: 60%;
+  }
+
+  .sponsor-strip {
+    font-size: 8px;
+    gap: 14px;
+    letter-spacing: 0.1em;
+  }
+
+  /* Slightly smaller far players so bowler, non-striker & fielders don't crowd */
+  .player-cartoon {
+    width: 30px;
+    height: 40px;
+  }
+  .p-torso {
+    width: 20px;
+    height: 16px;
+    bottom: 8px;
+  }
+  .p-legs {
+    width: 14px;
+    height: 9px;
+  }
+  .p-legs span { width: 5px; }
+  .p-arm-l, .p-arm-r { width: 5px; height: 11px; top: 2px; }
+  .p-head { width: 15px; height: 16px; top: 1px; }
+  .p-face { width: 12px; height: 11px; }
+  .p-cap { width: 14px; height: 8px; }
+
+  .striker-batsman {
+    width: clamp(72px, 21vw, 96px);
+    height: clamp(104px, 19vh, 134px);
+  }
+  .stumps-near {
+    width: 52px;
+    min-width: 48px;
+    height: 78px;
+  }
+  .stumps-far {
+    min-width: 14px;
+    width: 3.6%;
+  }
+
+  /* Controls & Timing/Run Bars sit INSIDE the dedicated bottom dock (zero overlap!) */
+  .timing-hud,
+  .run-hud {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 10px 7px;
+    border-radius: 12px;
+    z-index: 40;
+  }
+  .delivery-tag { font-size: 10px; margin-bottom: 3px; }
+  .timing-bar { height: 11px; }
+  .timing-label { font-size: 10px; margin-top: 3px; }
+  .run-hud-text { font-size: 11px; margin-bottom: 4px; }
+  .throw-meter-wrap { font-size: 10px; margin-top: 4px; }
+
+  .controls-bar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    justify-content: space-between;
+    z-index: 42;
+  }
+  .ctrl-btn {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 6px;
+    border-radius: 13px;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  }
+  .btn-hit { flex: 1.45; min-width: 0; }
+  .ctrl-btn .btn-main { font-size: 15px; }
+  .ctrl-btn .btn-key  { font-size: 9px; }
+
+  /* Keep the controls guide slightly neater on narrow screens */
+  .callout-banner { top: 44%; }
+}
+
+/* ---------- Mobile Real Landscape (Horizontal Phone View!) ---------- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .top-hud {
+    top: 6px;
+    left: max(10px, env(safe-area-inset-left, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+  }
+  .hud-stats { max-width: 38vw; gap: 5px; }
+  .hud-chip { padding: 3px 8px; min-width: 50px; border-radius: 9px; }
+  .chip-label { font-size: 8px; }
+  .chip-value { font-size: 12px; }
+  .chip-last-balls { display: none; }
+  .icon-btn { width: 32px; height: 32px; font-size: 14px; border-radius: 9px; }
+
+  .stadium-scoreboard-wrap {
+    top: 1.2%;
+    height: 22.5%;
+    width: 24%;
+    min-width: 140px;
+  }
+  .scoreboard-main { font-size: clamp(24px, 4.6vw, 42px); }
+  .scoreboard-sub { font-size: 9px; margin-top: 1px; }
+
+  .stadium-stand { top: 19%; height: 21%; }
+  .audience-sticker { height: 68%; bottom: 20%; }
+  .sticker-left-3 { height: 58%; }
+  .sponsor-strip { font-size: 8px; }
+
+  .striker-batsman {
+    width: 84px;
+    height: 112px;
+  }
+  .cricket-bat { width: 74px; height: 18px; }
+  .stumps-near { width: 46px; min-width: 42px; height: 64px; }
+
+  .controls-bar {
+    bottom: max(8px, env(safe-area-inset-bottom, 0px));
+    left: max(10px, env(safe-area-inset-left, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+  }
+  .ctrl-btn {
+    padding: 7px 14px;
+    min-width: 82px;
+    border-radius: 12px;
+  }
+  .btn-hit { min-width: 118px; }
+  .ctrl-btn .btn-main { font-size: 14px; }
+  .ctrl-btn .btn-key { font-size: 8px; }
+
+  .timing-hud,
+  .run-hud {
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: 64px;
+    width: min(250px, 34vw);
+    padding: 6px 10px;
+  }
+  .delivery-tag { font-size: 9px; }
+  .timing-label { font-size: 9px; }
+
+  .overlay-card {
+    padding: 14px 18px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+  .game-title { font-size: 26px; }
+  .controls-guide { font-size: 10px; padding: 7px 10px; margin-top: 8px; }
+  .overlay-buttons { margin-top: 10px; }
+  .action-btn { padding: 9px 18px; font-size: 13px; }
+}
+
+/* ---------- Fallback CSS Forced-Landscape Mode (iOS Safari / Locked Devices) ---------- */
+#game-viewport.force-landscape {
+  display: block;
+  background: #0e1824;
+}
+
+#game-viewport.force-landscape::after {
+  display: none;
+}
+
+#game-viewport.force-landscape #game-stage {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vh;
+  width: 100dvh;
+  height: 100vw;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+  border-bottom: none;
+  z-index: 10;
+}
+
+#game-viewport.force-landscape .overlay-screen {
+  position: absolute;
+  inset: 0;
+}
+
+#game-viewport.force-landscape .top-hud {
+  top: 8px;
+  left: 12px;
+  right: 12px;
+}
+#game-viewport.force-landscape .hud-stats { max-width: 36%; gap: 5px; }
+#game-viewport.force-landscape .hud-chip { padding: 3px 8px; min-width: 48px; }
+#game-viewport.force-landscape .chip-label { font-size: 8px; }
+#game-viewport.force-landscape .chip-value { font-size: 12px; }
+#game-viewport.force-landscape .chip-last-balls { display: none; }
+
+#game-viewport.force-landscape .stadium-scoreboard-wrap {
+  top: 1.5%;
+  width: 26%;
+  min-width: 145px;
+  height: 22.5%;
+}
+#game-viewport.force-landscape .scoreboard-main { font-size: 36px; }
+#game-viewport.force-landscape .scoreboard-sub { font-size: 9px; }
+
+#game-viewport.force-landscape .stadium-arches { top: 11%; height: 16%; }
+#game-viewport.force-landscape .stadium-stand { top: 19.5%; height: 20.5%; }
+#game-viewport.force-landscape .audience-sticker { height: 68%; bottom: 20%; }
+#game-viewport.force-landscape .sticker-left-3 { height: 58%; }
+#game-viewport.force-landscape .sponsor-strip { font-size: 8px; }
+
+#game-viewport.force-landscape .striker-batsman {
+  width: 82px;
+  height: 110px;
+}
+#game-viewport.force-landscape .cricket-bat { width: 72px; height: 17px; }
+#game-viewport.force-landscape .stumps-near { width: 46px; min-width: 42px; height: 62px; }
+
+#game-viewport.force-landscape .controls-bar {
+  position: absolute;
+  bottom: 10px;
+  left: 14px;
+  right: 14px;
+}
+#game-viewport.force-landscape .ctrl-btn {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  min-width: 82px;
+}
+#game-viewport.force-landscape .btn-hit { min-width: 118px; }
+#game-viewport.force-landscape .ctrl-btn .btn-main { font-size: 14px; }
+#game-viewport.force-landscape .ctrl-btn .btn-key { font-size: 8px; }
+
+#game-viewport.force-landscape .timing-hud,
+#game-viewport.force-landscape .run-hud {
+  position: absolute;
+  left: auto;
+  right: 14px;
+  bottom: 66px;
+  width: 245px;
+  padding: 6px 10px;
+}
+
+#game-viewport.force-landscape .overlay-card {
+  padding: 14px 18px;
+  max-height: 90%;
+  overflow-y: auto;
+}
+#game-viewport.force-landscape .game-title { font-size: 26px; }
+#game-viewport.force-landscape .controls-guide { font-size: 10px; padding: 7px 10px; margin-top: 8px; }
+#game-viewport.force-landscape .overlay-buttons { margin-top: 10px; }
+#game-viewport.force-landscape .action-btn { padding: 9px 18px; font-size: 13px; }
